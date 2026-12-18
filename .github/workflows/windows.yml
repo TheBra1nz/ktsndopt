@@ -1,0 +1,41 @@
+name: Windows plugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: x86-windows-win
+            folder: plugin
+          - preset: x64-windows-win
+            folder: plugin64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - name: Test
+        run: ctest --test-dir build/${{ matrix.preset }} -C Release --output-on-failure --no-tests=error
+      - name: Install
+        run: cmake --install build/${{ matrix.preset }} --config Release --prefix dist
+      - name: Load the installed DLL
+        run: ./build/${{ matrix.preset }}/Release/check_plugin.exe ./dist/${{ matrix.folder }}/ktsndopt.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ktsndopt-${{ matrix.preset }}
+          path: dist/
+          if-no-files-found: error

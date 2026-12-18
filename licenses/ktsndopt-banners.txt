@@ -1,0 +1,6 @@
+The five channel banners in src/art are original bitmap resources from
+ktsndopt.dll version 1.6.0.16. The original version information credits
+
+Copyright 2003-2013 (C) KUMAKI,Todorokimaru all rights reserved.
+
+The replacement C++ code and Win32 dialog are a separate implementation.
