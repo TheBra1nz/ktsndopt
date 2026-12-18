@@ -39,7 +39,7 @@ struct Settings {
             *out++ = c.enabled ? 1 : 0;
             *out++ = static_cast<unsigned char>(c.volume * 5);
             *out++ = c.duck ? 1 : 0;
-            *out++ = static_cast<unsigned char>(c.duck ? c.duckVolume * 5 : 100);
+            *out++ = static_cast<unsigned char>(c.duckVolume * 5);
         }
     }
 };
