@@ -21,8 +21,12 @@ BOOL CALLBACK drive(HWND dialog, LPARAM) {
     SendDlgItemMessageW(dialog, ID_RESET_VOL, BM_CLICK, 0, 0);
     valid &= SendDlgItemMessageW(dialog, ID_VOLUME, TBM_GETPOS, 0, 0) == 15;
     HWND slider = GetDlgItem(dialog, ID_DUCK_VOLUME);
+    SendDlgItemMessageW(dialog, ID_RESET_DUCK, BM_CLICK, 0, 0);
+    valid &= SendMessageW(slider, TBM_GETPOS, 0, 0) == 10;
     SendMessageW(slider, TBM_SETPOS, TRUE, 8);
     SendMessageW(dialog, WM_HSCROLL, TB_THUMBPOSITION, reinterpret_cast<LPARAM>(slider));
+    SendDlgItemMessageW(dialog, ID_DUCK, BM_CLICK, 0, 0);
+    valid &= !IsWindowEnabled(slider);
     if (accept) SendDlgItemMessageW(dialog, IDOK, BM_CLICK, 0, 0);
     else SendMessageW(dialog, WM_CLOSE, 0, 0);
     return FALSE;
@@ -34,7 +38,7 @@ void CALLBACK tick(HWND, UINT, UINT_PTR, DWORD) {
 
 bool run(bool ok) {
     soundopt::Settings s{};
-    s.items[0] = {true, true, 17, 15, true, true, 6, 5};
+    s.items[0] = {true, true, 17, 15, true, true, 6, 10};
     s.items[3] = {true, true, 19, 17, false, false, 0, 0};
     accept = ok;
     handled = valid = false;
@@ -43,7 +47,7 @@ bool run(bool ok) {
     int result = soundopt::showDialog(s);
     KillTimer(nullptr, timer);
     return handled && valid && result == (ok ? 1 : 0) &&
-           s.items[0].volume == 15 && s.items[0].duckVolume == 8;
+           s.items[0].volume == 15 && !s.items[0].duck && s.items[0].duckVolume == 8;
 }
 }
 

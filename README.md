@@ -47,11 +47,13 @@ Open [tests/dialog](tests/dialog/startup.tjs) as a separate project with a devel
 
 ## Script contract
 
-The following behavior was inferred from the supplied 32-bit binary. The input order is BGM, SFX, ambience, voice, background voice.
+The script interface is based on the supplied 32-bit binary. The input order is BGM, SFX, ambience, voice, background voice.
 
 - `ktSndOptDlg_Init(...)` opens the modal dialog. Pass five consecutive groups of eight scalar arguments, 40 in total. OK returns 1. Cancel or close returns 0. Creation failure returns -1. Fewer than 40 arguments give TJS_E_BADPARAMCOUNT. Extra arguments are ignored.
-- `ktSndOptDlg_GetState()` returns a 20-byte TJS octet. Read it before Final. Each channel contributes four bytes, in order, for enabled, volume percentage, ducking enabled, and volume percentage during voice. When ducking is off, the last byte is 100. Cancel or close leaves all 20 bytes zero. Apply changes only when Init returns 1.
+- `ktSndOptDlg_GetState()` returns a 20-byte TJS octet. Read it before Final. Each channel contributes four bytes, in order, for enabled, volume percentage, ducking enabled, and volume percentage during voice. Cancel or close leaves all 20 bytes zero. Apply changes only when Init returns 1.
 - `ktSndOptDlg_Final()` clears the stored result. Calling Final more than once is safe.
+
+After OK, the fourth byte of each channel preserves the selected ducking percentage even when ducking is off. Earlier versions returned 100 in that case. Save the percentage for the next time the dialog opens and apply it during playback only when the third byte is set. Reset ducking restores the value supplied in position 8.
 
 | Position within each eight-argument group | Value |
 | --- | --- |
